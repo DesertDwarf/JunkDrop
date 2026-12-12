@@ -21,7 +21,7 @@ Type `/jd` or `/junkdrop`, followed by any of these options:
 | `/jd all` | Delete every stack that qualifies (cannot be combined with a number). The first time, a warning asks you to confirm |
 | `/jd list` | Delete nothing; show the next stack in line. Handy for deciding whether a new item is worth looting |
 | `/jd list 3` or `/jd list all` | Show the next 3 stacks, or every stack, in drop order |
-| `/jd debug` | Show every stack found, in drop order, and mark the ones that are (or would be) dropped |
+| `/jd debug` | Show every stack found, in drop order, and mark the ones dropped. On its own it still **deletes** as usual; `/jd list debug` only looks |
 | `/jd options` | Open the settings window (right-clicking the bar item does the same) |
 | `/jd reset` | Reset every setting to its default. It asks first, because it also clears your Never drop words |
 | `/jd help` | List the commands |

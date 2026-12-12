@@ -144,8 +144,10 @@ C_Container = {
     local item = b == 0 and bag[s]
     return item and item[1] ~= "" and ("[" .. item[1] .. "]") or nil
   end,
-  GetContainerItemInfo = function(b, s) local item = bag[s]; return item and { stackCount = item[4] } end,
-  PickupContainerItem = function(_, s) cursor = s end,
+  GetContainerItemInfo = function(b, s)
+    local item = bag[s]; return item and { stackCount = item[4], isLocked = Locked[s] == true }
+  end,
+  PickupContainerItem = function(_, s) if not Locked[s] then cursor = s end end,
   -- Bag items may carry a quest flag (8th field) and the ID of a quest they start (9th field).
   GetContainerItemQuestInfo = function(_, s)
     local item = bag[s]
@@ -159,7 +161,14 @@ C_Container = {
   end,
 }
 BagFamilies = {}
+Locked = {} -- Slots by number that cannot be picked up, as when an item is in the mail or a trade.
+DeleteLimit = nil -- Set to refuse deletes past this many, leaving the item on the cursor.
+function CursorHasItem() return cursor ~= nil end
+function GetCursorInfo() if cursor then return "item" end end -- Mock links carry no item ID.
+function ClearCursor() cursor = nil end
+function HoldItem(slot) cursor = slot end -- The player picks something up.
 function DeleteCursorItem()
+  if DeleteLimit and #Deleted >= DeleteLimit then return end
   Deleted[#Deleted + 1] = bag[cursor][1]
   bag[cursor] = { "", -1, 0, 0, 0 }
   cursor = nil
@@ -266,6 +275,7 @@ end
 function ResetState()
   JunkDropDB = nil
   Deleted, Popups, Chat, Loot, BagFamilies, Errors = {}, {}, {}, {}, {}, {}
+  Locked, DeleteLimit, cursor = {}, nil, nil
   Refreshes, InCombat, BagsOpen = 0, false, false
   Now = Now + 1
 end

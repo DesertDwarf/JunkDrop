@@ -141,8 +141,11 @@ if EllesmereUI and EllesmereUI.RegisterSkin then
   end)
 end
 
--- Retail added a reagent bag after the four regular bags; older clients stop at NUM_BAG_SLOTS.
-local LastBag = Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag or NUM_BAG_SLOTS
+-- Retail and Forever have a reagent bag after the four regular bags. Enum.BagIndex.ReagentBag cannot
+-- tell us that: Classic Era defines it too, but bag 5 there is the first bank bag. So count the bags
+-- the client says the character carries.
+local InventoryConstants = Constants and Constants.InventoryConstants or {}
+local LastBag = (InventoryConstants.NumBagSlots or NUM_BAG_SLOTS) + (InventoryConstants.NumReagentBagSlots or 0)
 
 local function Say(Message)
   ChatFrame1:AddMessage("JunkDrop: " .. Message, .69, .49, 1.0)
@@ -158,7 +161,8 @@ local HelpLines = {
   "  all - delete every stack that qualifies. Cannot be combined with a number.",
   "  list - delete nothing; show the next stack in line. Use it to decide whether a new item is worth looting.",
   "  list <number> or list all - show that many stacks, or every stack, in drop order.",
-  "  debug - show every stack found, in drop order, and mark the ones that are or would be dropped.",
+  "  debug - show every stack found, in drop order, and mark the ones dropped. On its own it still",
+  "    DELETES as usual; use /jd list debug to only look.",
   "  options - open the settings window (also: right-click the LDB item).",
   "  reset - reset every setting to its default (asks first).",
   "  help - show this text.",
@@ -254,7 +258,7 @@ local function GetJunkStacks()
   ForEachBagItem(function(Bag, Slot, ItemLink)
     local Name, _, Quality, _, _, _, _, _, _, Icon, SellPrice, ClassID = GetItemInfo(ItemLink)
     if IsCandidate(Quality, SellPrice, ClassID, Bag, Slot) and not MatchesTerms(Name, Protected) then
-      local ItemCount = GetStackCount(Bag, Slot)
+      local ItemCount = GetStackCount(Bag, Slot) or 1 -- nil if the slot emptied during the scan
       tinsert(JunkStacks, {
         Link = ItemLink,
         Name = Name,
@@ -322,15 +326,50 @@ local function TestFilter(Text)
   end
 end
 
--- Delete the given stacks. A slot is skipped if it no longer holds the item it held when the
--- stacks were ranked, which matters when the deletion waits on a confirmation window.
+local function LinkItemID(Link)
+  return tonumber(string.match(Link or "", "item:(%d+)"))
+end
+
+-- Whether a slot still holds exactly what was ranked, and can be picked up.
+local function StillThere(Stack)
+  if GetContainerItemLink(Stack.Bag, Stack.Slot) ~= Stack.Link then
+    return false
+  end
+  if (GetStackCount(Stack.Bag, Stack.Slot) or 1) ~= Stack.Count then
+    return false
+  end
+  local Info = C_Container and C_Container.GetContainerItemInfo and C_Container.GetContainerItemInfo(Stack.Bag, Stack.Slot)
+  return not (Info and Info.isLocked)
+end
+
+-- Delete the given stacks. DeleteCursorItem destroys whatever is on the cursor, so nothing happens
+-- while the player is holding something, and what we picked up is checked before it is destroyed.
+-- A stack is skipped if its slot changed, which matters when the deletion waits on a confirmation
+-- window. If the game refuses a delete, the item is put back and we stop.
 local function DeleteStacks(Stacks, Report)
+  if CursorHasItem() then
+    Say("Put down the item you are holding first. Nothing was deleted.")
+    return
+  end
   for _, Stack in ipairs(Stacks) do
-    if GetContainerItemLink(Stack.Bag, Stack.Slot) == Stack.Link then
+    if not StillThere(Stack) then
+      Say("Skipped " .. Stack.Link .. ": that bag slot changed or is locked.")
+    else
       PickupContainerItem(Stack.Bag, Stack.Slot)
-      DeleteCursorItem()
-      if Report then
-        Say("Deleted " .. Stack.Link .. " x " .. Stack.Count .. " @ " .. FormatCoins(Stack.Value))
+      local Kind, ItemID = GetCursorInfo()
+      if Kind ~= "item" or ItemID ~= LinkItemID(Stack.Link) then
+        ClearCursor()
+        Say("Skipped " .. Stack.Link .. ": it could not be picked up.")
+      else
+        DeleteCursorItem()
+        if CursorHasItem() then
+          ClearCursor()
+          Say("The game would not delete " .. Stack.Link .. ", so JunkDrop stopped.")
+          return
+        end
+        if Report then
+          Say("Deleted " .. Stack.Link .. " x " .. Stack.Count .. " @ " .. FormatCoins(Stack.Value))
+        end
       end
     end
   end

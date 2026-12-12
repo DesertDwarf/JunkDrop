@@ -50,8 +50,9 @@ StaticPopupDialogs["JUNKDROP_CONFIRM"] = {
 	text = "Delete %s?\nThis cannot be undone.",
 	button1 = YES,
 	button2 = NO,
-	OnAccept = function()
-		JunkDrop()
+	-- Delete exactly the stack that was named, not whatever is cheapest by the time Yes is pressed.
+	OnAccept = function(_, Stack)
+		JD.DropStacks({ Stack }, JD.Get("ReportDrops"))
 	end,
 	timeout = 0,
 	whileDead = true,
@@ -67,7 +68,7 @@ local broker = ldb:NewDataObject("JunkDrop-LDB", {
 			local Stack = JD.GetJunkStacks()[1]
 			-- Anything better than Poor is confirmed by JunkDrop() itself, so only ask here for Poor.
 			if Stack and Stack.Quality == 0 and JD.Get("ConfirmClick") then
-				StaticPopup_Show("JUNKDROP_CONFIRM", Stack.Link .. " x" .. Stack.Count .. " (" .. JD.FormatCoins(Stack.Value) .. ")")
+				StaticPopup_Show("JUNKDROP_CONFIRM", Stack.Link .. " x" .. Stack.Count .. " (" .. JD.FormatCoins(Stack.Value) .. ")", nil, Stack)
 			elseif Stack then
 				-- The first time, with nothing else asking, a one-time warning comes first.
 				JD.DropStacks({ Stack }, JD.Get("ReportDrops"), JD.DropAck)
