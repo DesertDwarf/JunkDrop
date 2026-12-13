@@ -17,7 +17,7 @@ Type `/jd` or `/junkdrop`, followed by any of these options:
 | Command | What it does |
 | --- | --- |
 | `/jd` | Delete the next stack in line. The first time, a warning asks you to confirm |
-| `/jd 3` | Delete the next 3 stacks |
+| `/jd 3` | Delete the next 3 stacks, one click each (see below) |
 | `/jd all` | Delete every stack that qualifies (cannot be combined with a number). The first time, a warning asks you to confirm |
 | `/jd list` | Delete nothing; show the next stack in line. Handy for deciding whether a new item is worth looting |
 | `/jd list 3` or `/jd list all` | Show the next 3 stacks, or every stack, in drop order |
@@ -25,6 +25,8 @@ Type `/jd` or `/junkdrop`, followed by any of these options:
 | `/jd options` | Open the settings window (right-clicking the bar item does the same) |
 | `/jd reset` | Reset every setting to its default. It asks first, because it also clears your Never drop words |
 | `/jd help` | List the commands |
+
+The game allows only one delete per click or key press. When there is more than one stack to delete, JunkDrop deletes the first and then asks about each of the others, one **Delete** button press at a time.
 
 Options can be combined, for example `/jd list 3` or `/jd 3 debug`. An option JunkDrop doesn't recognize is refused, and nothing is deleted.
 

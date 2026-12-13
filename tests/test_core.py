@@ -77,6 +77,7 @@ class Commands(Fresh):
 
     def test_poor_items_are_deleted_without_asking(self):
         self.env.cmd("2")
+        self.env.delete_the_rest()
         self.assertEqual(self.env.deleted(), "Chipped Claw, Broken Boar Tusk")
         self.assertEqual(self.env.popup_count(), 0)
 
@@ -98,18 +99,23 @@ class Confirmation(Fresh):
 
     def test_accepting_deletes_exactly_those_stacks(self):
         self.env.cmd("3")
+        self.env.delete_the_rest()
         self.env.accept_popup()
+        self.env.delete_the_rest()
         self.assertEqual(self.env.deleted(), "Chipped Claw, Broken Boar Tusk, Wooden Sword")
 
     def test_a_slot_that_changed_while_asking_is_skipped(self):
         self.env.cmd("3")
+        self.env.delete_the_rest()
         self.env.run('bag[5] = { "Something Else", 0, 1, 1, 15 }')  # the Wooden Sword's slot
         self.env.accept_popup()
+        self.env.delete_the_rest()
         self.assertEqual(self.env.deleted(), "Chipped Claw, Broken Boar Tusk")
 
     def test_confirmation_can_be_turned_off(self):
         self.env.set(ConfirmHigher=False)
         self.env.cmd("3")
+        self.env.delete_the_rest()
         self.assertEqual(self.env.deleted(), "Chipped Claw, Broken Boar Tusk, Wooden Sword")
         self.assertEqual(self.env.popup_count(), 0)
 
@@ -309,11 +315,13 @@ class Acknowledgements(unittest.TestCase):
 
     def test_jd_with_a_count_is_warned_too_and_lists_every_stack(self):
         self.env.cmd("2")
+        self.env.delete_the_rest()
         self.assertEqual(self.popup(), "JUNKDROP_ACK")
         self.assertIn("[Chipped Claw]", self.text())
         self.assertIn("[Broken Boar Tusk]", self.text())
         self.assertEqual(self.env.deleted(), "")
         self.env.accept_popup("JUNKDROP_ACK")
+        self.env.delete_the_rest()
         self.assertEqual(self.env.deleted(), "Chipped Claw, Broken Boar Tusk")
 
     def test_accepting_remembers(self):
@@ -369,11 +377,14 @@ class Acknowledgements(unittest.TestCase):
 
     def test_accepting_it_deletes_everything_and_it_never_asks_again(self):
         self.env.cmd("all")
+        self.env.delete_the_rest()
         self.env.accept_popup("JUNKDROP_ACK")
+        self.env.delete_the_rest()
         self.assertEqual(self.env.deleted(), "Chipped Claw, Broken Boar Tusk")
         self.assertTrue(self.flag("AckAll"))
         self.env.bag([("Wolf Pelts", 0, 2, 6, 15)])
         self.env.cmd("all")
+        self.env.delete_the_rest()
         self.assertEqual(self.env.deleted(), "Chipped Claw, Broken Boar Tusk, Wolf Pelts")
         self.assertEqual(self.env.popup_count(), 1)
 

@@ -41,14 +41,33 @@ class Deleting(unittest.TestCase):
         self.assertIn("Skipped [Fang]", out)
 
     def test_a_refused_delete_puts_the_item_back_stops_and_reports_only_real_deletes(self):
-        self.env.run("DeleteLimit = 1")
+        self.env.run("DeleteLimit = 0")
+        out = self.env.cmd("all")
+        self.assertEqual(self.deleted(), "")
+        self.assertNotIn("Deleted [", out)
+        self.assertIn("would not delete [Fang]", out)
+        self.assertNotIn("[Claw]", out)
+        self.assertEqual(self.env.ev("#Popups"), 0, "no offer of the next stack after a refusal")
+        self.assertFalse(self.env.ev("CursorHasItem()"))
+
+    def test_each_click_deletes_one_stack_and_offers_the_next(self):
         out = self.env.cmd("all")
         self.assertEqual(self.deleted(), "Fang")
-        self.assertIn("Deleted [Fang]", out)
-        self.assertNotIn("Deleted [Claw]", out)
-        self.assertIn("would not delete [Claw]", out)
-        self.assertNotIn("[Pelt]", out)
-        self.assertFalse(self.env.ev("CursorHasItem()"))
+        self.assertNotIn("would not delete", out)
+        self.assertEqual(self.env.ev("Popups[1].which"), "JUNKDROP_NEXT")
+        self.assertEqual(self.env.ev("Popups[1].text"), "[Claw] x1")
+        self.env.delete_the_rest()
+        self.assertEqual(self.deleted(), "Fang,Claw,Pelt")
+        self.assertEqual(self.env.ev("#Popups"), 2)
+
+    def test_stopping_keeps_the_rest(self):
+        self.env.cmd("all")
+        self.assertIsNone(self.env.ev("StaticPopupDialogs.JUNKDROP_NEXT.OnCancel"))
+        self.assertEqual(self.deleted(), "Fang")
+
+    def test_a_single_stack_asks_nothing_more(self):
+        self.env.cmd("")
+        self.assertEqual(self.env.ev("#Popups"), 0)
 
     def test_a_stack_that_grew_while_the_window_was_open_is_kept(self):
         self.env.set(ConfirmClick=True)

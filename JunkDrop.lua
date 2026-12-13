@@ -159,6 +159,7 @@ local HelpLines = {
   "  (nothing) - delete the next stack in line.",
   "  <number> - delete that many stacks, for example /jd 3.",
   "  all - delete every stack that qualifies. Cannot be combined with a number.",
+  "The game allows one delete per click, so after the first stack you are asked about each of the others.",
   "  list - delete nothing; show the next stack in line. Use it to decide whether a new item is worth looting.",
   "  list <number> or list all - show that many stacks, or every stack, in drop order.",
   "  debug - show every stack found, in drop order, and mark the ones dropped. On its own it still",
@@ -346,12 +347,14 @@ end
 -- while the player is holding something, and what we picked up is checked before it is destroyed.
 -- A stack is skipped if its slot changed, which matters when the deletion waits on a confirmation
 -- window. If the game refuses a delete, the item is put back and we stop.
+-- The game allows one DeleteCursorItem per click or key press, so this deletes the first stack it
+-- can and then offers the next, one click each.
 local function DeleteStacks(Stacks, Report)
   if CursorHasItem() then
     Say("Put down the item you are holding first. Nothing was deleted.")
     return
   end
-  for _, Stack in ipairs(Stacks) do
+  for Index, Stack in ipairs(Stacks) do
     if not StillThere(Stack) then
       Say("Skipped " .. Stack.Link .. ": that bag slot changed or is locked.")
     else
@@ -370,10 +373,34 @@ local function DeleteStacks(Stacks, Report)
         if Report then
           Say("Deleted " .. Stack.Link .. " x " .. Stack.Count .. " @ " .. FormatCoins(Stack.Value))
         end
+        local Rest = {}
+        for Later = Index + 1, #Stacks do
+          tinsert(Rest, Stacks[Later])
+        end
+        if #Rest > 0 then
+          -- On the next frame, so the window whose button got us here does not close this one.
+          C_Timer.After(0, function()
+            StaticPopup_Show("JUNKDROP_NEXT", Rest[1].Link .. " x" .. Rest[1].Count, #Rest,
+              { Stacks = Rest, Report = Report })
+          end)
+        end
+        return
       end
     end
   end
 end
+
+StaticPopupDialogs["JUNKDROP_NEXT"] = {
+  text = "The game allows one delete per click.\n\nDelete %s next?\nStacks left: %s",
+  button1 = "Delete",
+  button2 = "Stop",
+  OnAccept = function(_, Data)
+    DeleteStacks(Data.Stacks, Data.Report)
+  end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+}
 
 StaticPopupDialogs["JUNKDROP_CONFIRM_RUN"] = {
   text = "JunkDrop will delete:\n%s\nThis cannot be undone.",
@@ -412,9 +439,10 @@ local DropAck = {
 }
 local AllAck = {
   Key = "AckAll",
-  Intro = "/jd all deletes every item that qualifies, right now. It does not sell them, and a deleted "
-    .. "item cannot be recovered. This time that is:",
-  Outro = "Choose I understand to delete them now. You won't be warned about this again.",
+  Intro = "/jd all deletes every item that qualifies. It does not sell them, and a deleted item cannot "
+    .. "be recovered. The game allows one delete per click, so you are asked about each stack after "
+    .. "the first. This time that is:",
+  Outro = "Choose I understand to delete the first now. You won't be warned about this again.",
 }
 
 StaticPopupDialogs["JUNKDROP_ACK"] = {

@@ -59,7 +59,20 @@ class Env:
             load(name, source)
 
     def run(self, code):
+        """Run Lua as if from one new click or key press."""
+        self.lua.execute("NewEvent()")
         self.lua.execute(code)
+
+    def delete_the_rest(self):
+        """Press Delete on each "next stack" window in turn, each press a new click."""
+        handled = 0
+        while True:
+            waiting = [i for i in range(handled + 1, self.ev("#Popups") + 1)
+                       if self.ev("Popups[%d].which" % i) == "JUNKDROP_NEXT"]
+            if not waiting:
+                return
+            handled = waiting[0]
+            self.run("StaticPopupDialogs.JUNKDROP_NEXT.OnAccept(nil, Popups[%d].data)" % handled)
 
     def ev(self, code):
         return self.lua.eval(code)
@@ -85,6 +98,7 @@ class Env:
 
     def cmd(self, text):
         """Run a /jd command and return what it printed to chat."""
+        self.lua.execute("NewEvent()")
         self.lua.eval("function(t) SlashCmdList['JUNKDROP'](t) end")(text)
         return self.ev("FlushChat()")
 
@@ -110,7 +124,8 @@ class Env:
         return self.ev("LDB.text")
 
     def popup_count(self):
-        return self.ev("#Popups")
+        """How many questions were asked. The "delete next" windows are not counted."""
+        return sum(self.ev("Popups[%d].which" % i) != "JUNKDROP_NEXT" for i in range(1, self.ev("#Popups") + 1))
 
     def accept_popup(self, which="JUNKDROP_CONFIRM_RUN", index=1):
         """Press the accept button of the index-th pop-up shown (counting from 1)."""

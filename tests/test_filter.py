@@ -46,6 +46,7 @@ class Filter(unittest.TestCase):
     def test_all_leaves_protected_items_alone(self):
         self.env.set(Protect="knife, fishing pole, bag", ConfirmHigher=False, AckAll=True)  # AckAll: past the one-time warning
         self.env.cmd("all")
+        self.env.delete_the_rest()
         self.assertEqual(self.env.deleted(), "Chipped Claw, Broken Boar Tusk, Wooden Sword, Linen Cloth")
 
     def test_the_bar_item_never_offers_a_protected_item(self):

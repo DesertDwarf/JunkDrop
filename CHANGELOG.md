@@ -5,7 +5,7 @@
 Updated for current World of Warcraft, with many new features.
 
 - Works on retail (12.1), Classic Era (1.15) and World of Warcraft: Forever (1.60).
-- `/jd 3` deletes the next 3 stacks in line, for example. `/jd all` deletes everything that qualifies.
+- `/jd 3` deletes the next 3 stacks in line, for example. `/jd all` deletes everything that qualifies. The game allows one delete per click, so each stack after the first has its own Delete button.
 - `/jd list` shows the next stack in line without deleting anything, so you can decide whether a new item is worth looting. `/jd list 3` and `/jd list all` show more.
 - `/jd debug` lists every stack in drop order and marks the ones that are dropped. It still deletes; use `/jd list debug` to only look.
 - `/jd help` describes every option. An unknown option is now refused instead of falling through to a delete.

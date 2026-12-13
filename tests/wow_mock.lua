@@ -166,9 +166,11 @@ DeleteLimit = nil -- Set to refuse deletes past this many, leaving the item on t
 function CursorHasItem() return cursor ~= nil end
 function GetCursorInfo() if cursor then return "item" end end -- Mock links carry no item ID.
 function ClearCursor() cursor = nil end
+function NewEvent() Spent = false end -- The next click or key press.
 function HoldItem(slot) cursor = slot end -- The player picks something up.
 function DeleteCursorItem()
-  if DeleteLimit and #Deleted >= DeleteLimit then return end
+  if Spent or (DeleteLimit and #Deleted >= DeleteLimit) then return end -- One delete per click or key press.
+  Spent = true
   Deleted[#Deleted + 1] = bag[cursor][1]
   bag[cursor] = { "", -1, 0, 0, 0 }
   cursor = nil
@@ -275,7 +277,7 @@ end
 function ResetState()
   JunkDropDB = nil
   Deleted, Popups, Chat, Loot, BagFamilies, Errors = {}, {}, {}, {}, {}, {}
-  Locked, DeleteLimit, cursor = {}, nil, nil
+  Locked, DeleteLimit, cursor, Spent = {}, nil, nil, false
   Refreshes, InCombat, BagsOpen = 0, false, false
   Now = Now + 1
 end
