@@ -164,7 +164,7 @@ local HelpLines = {
   "  list <number> or list all - show that many stacks, or every stack, in drop order.",
   "  debug - show every stack found, in drop order, and mark the ones dropped. On its own it still",
   "    DELETES as usual; use /jd list debug to only look.",
-  "  options - open the settings window (also: right-click the LDB item).",
+  "  options - open Options > AddOns > JunkDrop (also: right-click the LDB item).",
   "  reset - reset every setting to its default (asks first).",
   "  help - show this text.",
   "Options can be combined, for example /jd list 3 or /jd 3 debug.",
@@ -482,6 +482,7 @@ local function DropStacks(Targets, Report, Ack)
 end
 
 -- The other files are loaded after this one and share these through the addon table.
+JD.Say = Say
 JD.GetJunkStacks = GetJunkStacks
 JD.TestFilter = TestFilter
 JD.FormatCoins = FormatCoins

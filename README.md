@@ -22,7 +22,7 @@ Type `/jd` or `/junkdrop`, followed by any of these options:
 | `/jd list` | Delete nothing; show the next stack in line. Handy for deciding whether a new item is worth looting |
 | `/jd list 3` or `/jd list all` | Show the next 3 stacks, or every stack, in drop order |
 | `/jd debug` | Show every stack found, in drop order, and mark the ones dropped. On its own it still **deletes** as usual; `/jd list debug` only looks |
-| `/jd options` | Open the settings window (right-clicking the bar item does the same) |
+| `/jd options` | Open the settings under Options > AddOns > JunkDrop (right-clicking the bar item does the same) |
 | `/jd reset` | Reset every setting to its default. It asks first, because it also clears your Never drop words |
 | `/jd help` | List the commands |
 
@@ -74,7 +74,7 @@ A button on the note drops the suggested stacks, asking first if any is better t
 
 ## Settings
 
-`/jd options` or right-click the bar item. It follows your EllesmereUI theme when that addon is installed.
+They are under **Esc > Options > AddOns > JunkDrop**; `/jd options` or a right-click on the bar item takes you straight there (not during combat). The controls follow your EllesmereUI theme when that addon is installed.
 
 - What can be dropped, drop order, and the never-drop words.
 - Bar text: the label (`JunkDrop`, `JD` or none), name and value or value only, stack size, quality dots, coin icons or letters, and how many stacks the tooltip lists.

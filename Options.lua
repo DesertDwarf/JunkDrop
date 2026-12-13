@@ -1,9 +1,11 @@
 -- Options.lua
--- The settings window: /jd options, or right-click the LDB item.
+-- The settings page under Options > AddOns > JunkDrop. /jd options and a right-click on the LDB
+-- item open it too.
 
 local _, JD = ... -- Addon name and the table shared between this addon's files.
 
-local Frame -- Created the first time the window is opened.
+local Frame = CreateFrame("Frame", "JunkDropOptionsFrame") -- The page the game shows.
+local Content -- The scrolling sheet the controls sit on, built the first time the page is shown.
 local Skin -- EllesmereUI's skinning facade, set only when that addon is installed and skinning is on.
 local Syncs = {} -- One function per control, each re-reading its setting.
 
@@ -13,34 +15,28 @@ local function SyncAll()
   end
 end
 
--- After a reset, so an open window shows the defaults. With no window built, Syncs is empty.
+-- After a reset, so an open page shows the defaults. With no controls built, Syncs is empty.
 JD.SyncOptions = SyncAll
 
--- Hand the window to EllesmereUI so it follows the player's chosen theme. EllesmereUI calls
--- the registered function at login, usually before the window exists, so ApplySkin also runs
--- when the window is built.
+-- Hand the controls to EllesmereUI so they follow the player's chosen theme. The page around them
+-- belongs to the game's settings panel. EllesmereUI calls the registered function at login,
+-- usually before the controls exist, so ApplySkin also runs when they are built.
 local function ApplySkinTo(S)
-  S.Shell(Frame)
-  if Frame.Inset then
-    S.Inset(Frame.Inset)
-  end
-  if Frame.CloseButton then
-    S.CloseButton(Frame.CloseButton)
-  end
   for _, Button in ipairs(Frame.CheckButtons) do
     S.Checkbox(Button)
   end
   S.Button(Frame.ResetButton)
   S.Button(Frame.TestButton)
   S.EditBox(Frame.FilterBox)
+  S.ScrollBar(Frame.Scroll.ScrollBar) -- Last, so a failure here leaves everything else themed.
 end
 
 local function ApplySkin()
-  if not (Skin and Frame) then
+  if not (Skin and Content) then
     return
   end
   -- EllesmereUI's skin functions are outside code. If one fails, report it through the normal
-  -- error handler but still let the window open, just unthemed.
+  -- error handler but still let the page open, just unthemed.
   local Ok, Err = pcall(ApplySkinTo, Skin)
   if not Ok then
     geterrorhandler()(Err)
@@ -53,17 +49,17 @@ JD.OnSkin(function(S)
 end)
 
 local function AddHeader(Text, Y)
-  local Header = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  local Header = Content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   Header:SetPoint("TOPLEFT", 16, Y)
   Header:SetText(Text)
 end
 
 local function NewCheckButton(Text, X, Y)
-  local Button = CreateFrame("CheckButton", nil, Frame, "UICheckButtonTemplate")
+  local Button = CreateFrame("CheckButton", nil, Content, "UICheckButtonTemplate")
   Button:SetSize(24, 24)
   Button:SetPoint("TOPLEFT", X, Y)
   -- The template's own label is named differently across clients, so draw a label of our own.
-  local Label = Frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  local Label = Content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   Label:SetPoint("LEFT", Button, "RIGHT", 2, 0)
   Label:SetText(Text)
   tinsert(Frame.CheckButtons, Button)
@@ -84,7 +80,7 @@ end
 -- A pick-one setting drawn as a row of check boxes, so it needs no dropdown template.
 -- Step is the distance between choices, 130 unless the labels are long.
 local function AddChoice(Key, Title, Choices, Y, Step)
-  local TitleText = Frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  local TitleText = Content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   TitleText:SetPoint("TOPLEFT", 16, Y - 5)
   TitleText:SetText(Title)
   for Index, Choice in ipairs(Choices) do
@@ -103,26 +99,17 @@ end
 local QualityFallbackNames = { [0] = "Poor", "Common", "Uncommon", "Rare", "Epic" }
 
 local function Build()
-  Frame = CreateFrame("Frame", "JunkDropOptionsFrame", UIParent, "BasicFrameTemplateWithInset")
-  Frame:SetWidth(520) -- The height is set once the rows are laid out.
-  Frame:SetPoint("CENTER")
-  Frame:SetFrameStrata("DIALOG")
-  Frame:Hide() -- New frames start out visible; OpenOptions decides when to show this one.
-  Frame:SetMovable(true)
-  Frame:EnableMouse(true)
-  Frame:SetClampedToScreen(true)
-  Frame:RegisterForDrag("LeftButton")
-  Frame:SetScript("OnDragStart", Frame.StartMoving)
-  Frame:SetScript("OnDragStop", Frame.StopMovingOrSizing)
-  Frame:SetScript("OnShow", SyncAll)
-  tinsert(UISpecialFrames, "JunkDropOptionsFrame") -- Close with Escape.
+  Frame.Scroll = CreateFrame("ScrollFrame", nil, Frame, "UIPanelScrollFrameTemplate")
+  Frame.Scroll:SetPoint("TOPLEFT", 0, -4)
+  Frame.Scroll:SetPoint("BOTTOMRIGHT", -28, 4) -- Leaves room for the scroll bar.
+  Content = CreateFrame("Frame", nil, Frame.Scroll)
+  Content:SetWidth(520) -- The height is set once the rows are laid out.
+  Frame.Scroll:SetScrollChild(Content)
   Frame.CheckButtons = {}
 
-  local Title = Frame.TitleText or Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  if not Frame.TitleText then
-    Title:SetPoint("TOP", 0, -6)
-  end
-  Title:SetText("JunkDrop Options")
+  local Title = Content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  Title:SetPoint("TOPLEFT", 16, -10)
+  Title:SetText("JunkDrop")
 
   local Y = -36 -- Each row below sits at Y; Y then moves down by the row's height.
 
@@ -142,7 +129,7 @@ local function Build()
     { Value = "price", Text = "Cheapest price first" },
   }, Y, 190)
   Y = Y - 30
-  local Warning = Frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  local Warning = Content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   Warning:SetPoint("TOPLEFT", 16, Y)
   Warning:SetWidth(488)
   Warning:SetJustifyH("LEFT")
@@ -152,7 +139,7 @@ local function Build()
 
   AddHeader("Never drop", Y)
   Y = Y - 22
-  local FilterBox = CreateFrame("EditBox", nil, Frame, "InputBoxTemplate")
+  local FilterBox = CreateFrame("EditBox", nil, Content, "InputBoxTemplate")
   FilterBox:SetSize(370, 22)
   FilterBox:SetPoint("TOPLEFT", 22, Y)
   FilterBox:SetAutoFocus(false)
@@ -167,7 +154,7 @@ local function Build()
   end)
   Frame.FilterBox = FilterBox
 
-  local TestButton = CreateFrame("Button", nil, Frame, "UIPanelButtonTemplate")
+  local TestButton = CreateFrame("Button", nil, Content, "UIPanelButtonTemplate")
   TestButton:SetSize(80, 22)
   TestButton:SetPoint("LEFT", FilterBox, "RIGHT", 10, 0)
   TestButton:SetText("Test")
@@ -178,7 +165,7 @@ local function Build()
   Frame.TestButton = TestButton
   Y = Y - 28
 
-  local Hint = Frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  local Hint = Content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   Hint:SetPoint("TOPLEFT", 16, Y)
   Hint:SetWidth(488)
   Hint:SetJustifyH("LEFT")
@@ -231,26 +218,39 @@ local function Build()
   AddToggle("LootDrop", "Include a button on that note that drops the suggested items", Y)
   Y = Y - 30
 
-  Frame:SetHeight(-Y + 40) -- Leaves room for the reset button.
+  Content:SetHeight(-Y + 40) -- Leaves room for the reset button.
 
-  Frame.ResetButton = CreateFrame("Button", nil, Frame, "UIPanelButtonTemplate")
+  Frame.ResetButton = CreateFrame("Button", nil, Content, "UIPanelButtonTemplate")
   Frame.ResetButton:SetSize(140, 22)
   Frame.ResetButton:SetPoint("BOTTOMRIGHT", -14, 12)
   Frame.ResetButton:SetText("Reset to defaults")
   Frame.ResetButton:SetScript("OnClick", function()
-    JD.ConfirmReset() -- It asks first; confirming calls JD.Reset, which refreshes this window.
+    JD.ConfirmReset() -- It asks first; confirming calls JD.Reset, which refreshes this page.
   end)
 
   ApplySkin()
 end
 
-function JD.OpenOptions()
-  if not Frame then
+Frame:Hide() -- New frames start out visible, and OnShow must fire the first time.
+Frame:SetScript("OnShow", function()
+  if not Content then
     Build()
   end
-  if Frame:IsShown() then
-    Frame:Hide()
-  else
-    Frame:Show()
+  SyncAll()
+end)
+Frame:SetScript("OnHide", function()
+  if Frame.FilterBox then
+    Frame.FilterBox:ClearFocus() -- Saves words still being typed when the panel is closed.
   end
+end)
+
+local Category = Settings.RegisterCanvasLayoutCategory(Frame, "JunkDrop")
+Settings.RegisterAddOnCategory(Category)
+
+function JD.OpenOptions()
+  if InCombatLockdown() then -- The game does not let an addon open its settings panel in combat.
+    JD.Say("The options can't be opened in combat. Try again when the fight is over.")
+    return
+  end
+  Settings.OpenToCategory(Category:GetID())
 end

@@ -180,18 +180,37 @@ class BarItem(Fresh):
         self.assertFalse(self.env.ev("NS.Get('Include3')"))
 
 
-class OptionsWindow(Fresh):
-    def test_first_open_shows_the_window_and_it_toggles(self):
-        # Real frames start visible; the window must start hidden or the first open hides it.
-        shown = []
-        for _ in range(3):
-            self.env.cmd("options")
-            shown.append(self.env.ev("OptionsWindow._shown == true"))
-        self.assertEqual(shown, [True, False, True])
+class OptionsPage(Fresh):
+    def shown(self):
+        return self.env.ev("OptionsWindow._shown == true")
 
-    def test_right_click_opens_it_too(self):
+    def test_it_is_listed_under_the_games_addon_settings(self):
+        self.assertEqual(self.env.ev("SettingsPages[1].name"), "JunkDrop")
+        self.assertTrue(self.env.ev("SettingsPages[1].listed == true"))
+
+    def test_opening_it_from_the_games_menu_builds_the_controls(self):
+        self.env.run("Settings.OpenToCategory(1)")
+        self.assertGreater(self.env.ev("#OptionsWindow.CheckButtons"), 10)
+
+    def test_opening_it_twice_does_not_build_the_controls_twice(self):
+        self.env.cmd("options")
+        count = self.env.ev("#OptionsWindow.CheckButtons")
+        self.env.run("CloseSettings()")
+        self.env.cmd("options")
+        self.assertEqual(self.env.ev("#OptionsWindow.CheckButtons"), count)
+
+    def test_the_command_and_a_right_click_open_it(self):
+        self.assertFalse(self.shown())
+        self.env.cmd("options")
+        self.assertTrue(self.shown())
+        self.env.run("CloseSettings()")
         self.env.run('LDB.OnClick(nil, "RightButton")')
-        self.assertTrue(self.env.ev("OptionsWindow._shown == true"))
+        self.assertTrue(self.shown())
+
+    def test_in_combat_it_says_so_instead_of_opening(self):
+        self.env.run("InCombat = true")
+        self.assertIn("in combat", self.env.cmd("options"))
+        self.assertFalse(self.shown())
 
 
 # Fields: name, quality, price, count, item class, max stack, family, quest flag, ID of a quest it starts.

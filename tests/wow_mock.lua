@@ -48,6 +48,28 @@ StaticPopupDialogs = {}
 Popups = {}
 function StaticPopup_Show(which, text, _, data) tinsert(Popups, { which = which, text = text, data = data }) end
 
+-- The game's settings panel: one page per category, shown when opened.
+SettingsPages = {}
+Settings = {
+  RegisterCanvasLayoutCategory = function(frame, name)
+    local id = #SettingsPages + 1
+    SettingsPages[id] = { frame = frame, name = name }
+    return { GetID = function() return id end }
+  end,
+  RegisterAddOnCategory = function(category) SettingsPages[category:GetID()].listed = true end,
+  OpenToCategory = function(id)
+    local frame = SettingsPages[id].frame
+    frame:Show()
+    if rawget(frame, "_OnShow") then frame._OnShow(frame) end
+  end,
+}
+function CloseSettings()
+  for _, page in ipairs(SettingsPages) do
+    page.frame:Hide()
+    if rawget(page.frame, "_OnHide") then page.frame._OnHide(page.frame) end
+  end
+end
+
 -- The data-broker library: the addon's object is kept in LDB.
 LibStub = { GetLibrary = function()
   return { NewDataObject = function(_, _, object) LDB = object; return object end }
@@ -95,7 +117,7 @@ Mock = { __index = function(_, key)
       self._events[event] = true
     end
   end
-  if key == "SetScript" then return function(self, name, fn) if name == "OnClick" or name == "OnEvent" then self["_" .. name] = fn end end end
+  if key == "SetScript" then return function(self, name, fn) if name == "OnClick" or name == "OnEvent" or name == "OnShow" or name == "OnHide" then self["_" .. name] = fn end end end
   if key == "CreateTexture" then
     return function(self)
       local texture = new()

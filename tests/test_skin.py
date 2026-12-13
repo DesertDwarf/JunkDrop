@@ -27,15 +27,16 @@ class Registration(Themed):
         self.assertEqual(self.env.ev("#Registrations"), 1)
         self.assertEqual(self.env.ev("Registrations[1].name"), "JunkDrop")
 
-    def test_the_options_window_is_themed(self):
+    def test_the_options_page_controls_are_themed(self):
         self.env.apply_skin()
         self.env.cmd("options")
-        self.assertTrue(self.env.ev("SkinHas('Shell', OptionsWindow)"))
+        self.assertTrue(self.env.ev("SkinHas('Button', OptionsWindow.ResetButton)"))
+        self.assertFalse(self.env.ev("SkinHas('Shell', OptionsWindow)"), "the game's panel is not repainted")
 
-    def test_the_options_window_is_themed_when_it_is_built_before_the_skin_is_ready(self):
+    def test_the_options_page_is_themed_when_it_is_built_before_the_skin_is_ready(self):
         self.env.cmd("options")
         self.env.apply_skin()
-        self.assertTrue(self.env.ev("SkinHas('Shell', OptionsWindow)"))
+        self.assertTrue(self.env.ev("SkinHas('Button', OptionsWindow.ResetButton)"))
 
 
 class LootNote(Themed):
