@@ -1,9 +1,5 @@
 # Changelog
 
-Each version's section is what goes in CurseForge's Changelog field (Markdown)
-when uploading that version.
-Start each bullet with the feature's name and a colon ("Bag glow: ...").
-
 ## 2.0.0 (2026-12-15)
 
 - Game versions: works on Retail (12.1), Classic Era (1.15) and World of Warcraft: Forever (1.60).

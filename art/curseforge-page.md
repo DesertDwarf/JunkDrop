@@ -29,6 +29,10 @@ GNU General Public License version 3 (GPLv3). This matches the `LICENSE` file an
 - Source: https://github.com/DesertDwarf/JunkDrop
 - Issues: https://github.com/DesertDwarf/JunkDrop/issues
 
+## Changelog
+
+`CHANGELOG.md` is uploaded in full as each release's changelog, so it holds only the changelog itself. Newest version first, headed `## version (date)`, as in Guild Gatekeeper. Start each bullet with the feature's name and a colon ("Bag glow: ..."). Add the section when releasing, then tag `vX.Y.Z` (a tag containing "beta" or "alpha" uploads as that type).
+
 ## Description
 
 **JunkDrop deletes items. It does not sell them, and deleted items cannot be recovered.** By default it only considers Poor (grey) items.
