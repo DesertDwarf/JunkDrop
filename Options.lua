@@ -141,7 +141,7 @@ local function Build()
   Warning:SetText("Quest items are never picked, and neither are items better than Poor that have no vendor price. Try \"/jd list\" first to see what would go.")
   Y = Y - 40
 
-  AddHeader("Never drop", Y)
+  AddHeader("Never delete", Y)
   Y = Y - 22
   local FilterBox = CreateFrame("EditBox", nil, Content, "InputBoxTemplate")
   FilterBox:SetSize(370, 22)
@@ -218,7 +218,7 @@ local function Build()
   Y = Y - 30
   AddToggle("ReportDrops", "Print each deleted item in chat", Y)
   Y = Y - 30
-  AddToggle("Glow", "Glow the next item to drop when my bags are open (EllesmereUI Bags)", Y)
+  AddToggle("Glow", "Glow the next item to delete when my bags are open (EllesmereUI Bags)", Y)
   Y = Y - 30
   AddToggle("LootNote", "When my bags are full, advise on each loot item beside the loot window", Y)
   Y = Y - 30

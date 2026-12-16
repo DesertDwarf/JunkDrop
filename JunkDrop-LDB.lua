@@ -87,9 +87,9 @@ local broker = ldb:NewDataObject("JunkDrop-LDB", {
 		local Rows = JD.Get("TooltipRows")
 		tooltip:AddLine("JunkDrop")
 		if #JunkStacks == 0 then
-			tooltip:AddLine("Nothing to drop in your bags.", 1, 1, 1)
+			tooltip:AddLine("Nothing to delete in your bags.", 1, 1, 1)
 		else
-			tooltip:AddLine("Next to be dropped:", 1, 1, 1)
+			tooltip:AddLine("Next to be deleted:", 1, 1, 1)
 			for Rank = 1, math.min(Rows, #JunkStacks) do
 				local Stack = JunkStacks[Rank]
 				local Name = Stack.Link

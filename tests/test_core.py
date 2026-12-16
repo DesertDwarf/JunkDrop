@@ -47,18 +47,18 @@ class Ranking(Fresh):
 class Commands(Fresh):
     def test_list_shows_one_line_and_deletes_nothing(self):
         out = self.env.cmd("list")
-        self.assertEqual(out, "JunkDrop: Next to drop: [Chipped Claw] x 1 @ 4c")
+        self.assertEqual(out, "JunkDrop: Next to delete: [Chipped Claw] x 1 @ 4c")
         self.assertEqual(self.env.deleted(), "")
 
     def test_list_count_and_all(self):
         self.env.set(Include1=True)
-        self.assertIn("The next 3 stack(s) to drop:", self.env.cmd("list 3"))
-        self.assertIn("All 4 stack(s), in drop order:", self.env.cmd("list all"))
+        self.assertIn("The next 3 stack(s) to delete:", self.env.cmd("list 3"))
+        self.assertIn("All 4 stack(s), in delete order:", self.env.cmd("list all"))
 
-    def test_debug_marks_what_would_be_dropped(self):
+    def test_debug_marks_what_would_be_deleted(self):
         out = self.env.cmd("list debug")
-        self.assertIn("1. [Chipped Claw] x 1 @ 4c <-- would drop", out)
-        self.assertNotIn("<-- would drop", out.split("\n")[-1])
+        self.assertIn("1. [Chipped Claw] x 1 @ 4c <-- would delete", out)
+        self.assertNotIn("<-- would delete", out.split("\n")[-1])
 
     def test_unknown_option_deletes_nothing(self):
         for text in ("dyr", "dry"):
@@ -72,7 +72,7 @@ class Commands(Fresh):
 
     def test_help_lists_the_options(self):
         out = self.env.cmd("help")
-        for word in ("list", "debug", "options", "help", "Never drop"):
+        for word in ("list", "debug", "options", "help", "Never delete"):
             self.assertIn(word, out)
 
     def test_poor_items_are_deleted_without_asking(self):
@@ -244,11 +244,11 @@ class QuestItems(unittest.TestCase):
     def test_the_bar_never_offers_one(self):
         self.assertEqual(self.env.bar_text(), "JunkDrop %s: Chipped Claw 4c" % quality_dots(0))
 
-    def test_the_test_button_says_they_are_not_on_the_drop_list(self):
+    def test_the_test_button_says_they_are_not_on_the_delete_list(self):
         self.env.lua.eval("NS.TestFilter")("quest, note, page")
         out = self.env.ev("FlushChat()")
         # The quest-class item, the flagged one and the quest starter: all three are left alone.
-        self.assertEqual(out.count("not on the drop list anyway"), 3)
+        self.assertEqual(out.count("not on the delete list anyway"), 3)
 
     def test_the_game_reports_the_flag_as_a_table_or_as_separate_values(self):
         for expression, expected in [
@@ -467,7 +467,7 @@ class ResetConfirmation(unittest.TestCase):
 
     def test_the_question_says_what_will_be_lost(self):
         text = self.env.ev("StaticPopupDialogs['JUNKDROP_CONFIRM_RESET'].text")
-        self.assertIn("Never drop words", text)
+        self.assertIn("Never delete words", text)
         self.assertIn("one-time warnings", text)
 
     def test_confirming_from_the_button_resets_everything_including_both_warnings(self):

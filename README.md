@@ -20,10 +20,10 @@ Type `/jd` or `/junkdrop`, followed by any of these options:
 | `/jd 3` | Delete the next 3 stacks, one click each (see below) |
 | `/jd all` | Delete every stack that qualifies (cannot be combined with a number). The first time, a warning asks you to confirm |
 | `/jd list` | Delete nothing; show the next stack in line. Handy for deciding whether a new item is worth looting |
-| `/jd list 3` or `/jd list all` | Show the next 3 stacks, or every stack, in drop order |
-| `/jd debug` | Show every stack found, in drop order, and mark the ones dropped. On its own it still **deletes** as usual; `/jd list debug` only looks |
+| `/jd list 3` or `/jd list all` | Show the next 3 stacks, or every stack, in delete order |
+| `/jd debug` | Show every stack found, in delete order, and mark the ones deleted. On its own it still **deletes** as usual; `/jd list debug` only looks |
 | `/jd options` | Open the settings under Options > AddOns > JunkDrop (right-clicking the bar item does the same) |
-| `/jd reset` | Reset every setting to its default. It asks first, because it also clears your Never drop words |
+| `/jd reset` | Reset every setting to its default. It asks first, because it also clears your Never delete words |
 | `/jd help` | List the commands |
 
 The game allows only one delete per click or key press. When there is more than one stack to delete, JunkDrop deletes the first and then asks about each of the others, one **Delete** button press at a time.
@@ -32,23 +32,23 @@ Options can be combined, for example `/jd list 3` or `/jd 3 debug`. An option Ju
 
 A stack is one bag slot, and its value is the vendor price of the whole stack. A slot holding six 2-copper items is worth 12 copper, so it ranks above a single 10-copper item.
 
-## What gets dropped
+## What gets deleted
 
-Items are ranked, and the first in line is dropped first. In **Settings**:
+Items are ranked, and the first in line is deleted first. In **Settings**:
 
 - **What can be deleted:** choose any of Poor, Common, Uncommon, Rare and Epic. Only Poor is on by default.
 - **Delete order:** either *lowest quality first* (then cheapest), or *cheapest price first* regardless of quality.
 
-**Quest items are never dropped, at any quality**: that means items you need for a quest and items that start one.
+**Quest items are never deleted, at any quality**: that means items you need for a quest and items that start one.
 
 Safeguards for anything better than Poor:
 
 - An item must have a vendor price. So the Hearthstone, which sells for nothing, can never look like the cheapest item in your bags.
 - A confirmation window lists exactly what will be deleted, and deletes only that. You can turn it off in Settings.
 
-### Never drop
+### Never delete
 
-Type words separated by commas, for example `knife, fishing pole, bag`. An item whose name contains any of them is never dropped, at any quality. Matching ignores capitals. **Test** lists what your words match in your bags right now, and says whether each match is actually being kept safe.
+Type words separated by commas, for example `knife, fishing pole, bag`. An item whose name contains any of them is never deleted, at any quality. Matching ignores capitals. **Test** lists what your words match in your bags right now, and says whether each match is actually being kept safe.
 
 ## The bar item
 
@@ -60,7 +60,7 @@ JunkDrop adds an item to any bar that supports data-broker (LibDataBroker) plugi
 
 ## Glow in your bags
 
-With [EllesmereUI](https://www.curseforge.com/wow/addons/ellesmereui) Bags installed, the next stack to be dropped pulses with a red glow while your bags are open. It's on by default and can be turned off in Settings. Other bag addons are not affected.
+With [EllesmereUI](https://www.curseforge.com/wow/addons/ellesmereui) Bags installed, the next stack to be deleted pulses with a red glow while your bags are open. It's on by default and can be turned off in Settings. Other bag addons are not affected.
 
 ## Advice at the loot window
 
@@ -70,13 +70,13 @@ When the loot window is open and your bags are full, JunkDrop shows a small note
 - **Skip**: the loot is worth no more than what you'd drop, so leave it. The reason is underneath.
 - Quest items are always worth taking. Items with no vendor price are left to you. With several items, your best loot gets the first stacks to go.
 
-A button on the note drops the suggested stacks, asking first if any is better than Poor. An item that fits is never mentioned: a new item that joins a partly filled stack needs no free slot, and specialty bags (herbs, gems and so on) are only counted for the items they take. The note is JunkDrop's own window, so it works with any loot window, and it follows your EllesmereUI theme when that addon is installed. You can turn it, or its button, off in Settings.
+A button on the note deletes the suggested stacks, asking first if any is better than Poor. An item that fits is never mentioned: a new item that joins a partly filled stack needs no free slot, and specialty bags (herbs, gems and so on) are only counted for the items they take. The note is JunkDrop's own window, so it works with any loot window, and it follows your EllesmereUI theme when that addon is installed. You can turn it, or its button, off in Settings.
 
 ## Settings
 
 They are under **Esc > Options > AddOns > JunkDrop**; `/jd options` or a right-click on the bar item takes you straight there (not during combat). The controls follow your EllesmereUI theme when that addon is installed.
 
-- What can be deleted, delete order, and the never-drop words.
+- What can be deleted, delete order, and the never-delete words.
 - Bar text: the label (`JunkDrop`, `JD` or none), name and value or value only, stack size, quality dots, coin icons or letters, and how many stacks the tooltip lists.
 - Behavior: confirm before deleting from the bar, always confirm for items better than Poor, print each deleted item in chat, the bag glow, and the loot-window advice with its button.
 

@@ -75,7 +75,7 @@ class TestButton(unittest.TestCase):
         self.assertIn("[Large Black Bag] x1 - kept safe", out)
 
     def test_says_when_an_item_was_not_on_the_list_anyway(self):
-        self.assertIn("not on the drop list anyway", self.press_test("knife"))
+        self.assertIn("not on the delete list anyway", self.press_test("knife"))
 
     def test_no_match_and_empty_input(self):
         self.assertIn("matches nothing", self.press_test("zzz"))

@@ -83,11 +83,11 @@ function JD.Reset()
   end
 end
 
--- Resetting clears every setting, including the player's Never drop words and the one-time
+-- Resetting clears every setting, including the player's Never delete words and the one-time
 -- warnings, so it always asks first. The Reset to defaults button and /jd reset both come here.
 StaticPopupDialogs["JUNKDROP_CONFIRM_RESET"] = {
   text = "Reset all JunkDrop settings to their defaults?\n\n"
-    .. "This also clears your Never drop words and brings the one-time warnings back.",
+    .. "This also clears your Never delete words and brings the one-time warnings back.",
   button1 = "Reset",
   button2 = CANCEL,
   OnAccept = function()
@@ -154,15 +154,15 @@ end
 local HelpLines = {
   "Deletes the lowest-value items in your bags. It does not sell them.",
   "Only Poor (grey) items are considered unless you choose other qualities in /jd options.",
-  "Items whose names match the Never drop words in /jd options are always skipped.",
+  "Items whose names match the Never delete words in /jd options are always skipped.",
   "Usage: /junkdrop or /jd, followed by any of these options:",
   "  (nothing) - delete the next stack in line.",
   "  <number> - delete that many stacks, for example /jd 3.",
   "  all - delete every stack that qualifies. Cannot be combined with a number.",
   "The game allows one delete per click, so after the first stack you are asked about each of the others.",
   "  list - delete nothing; show the next stack in line. Use it to decide whether a new item is worth looting.",
-  "  list <number> or list all - show that many stacks, or every stack, in drop order.",
-  "  debug - show every stack found, in drop order, and mark the ones dropped. On its own it still",
+  "  list <number> or list all - show that many stacks, or every stack, in delete order.",
+  "  debug - show every stack found, in delete order, and mark the ones deleted. On its own it still",
   "    DELETES as usual; use /jd list debug to only look.",
   "  options - open Options > AddOns > JunkDrop (also: right-click the LDB item).",
   "  reset - reset every setting to its default (asks first).",
@@ -319,7 +319,7 @@ local function TestFilter(Text)
   Say("'" .. table.concat(Terms, ", ") .. "' matches " .. #Matches .. " stack(s) in your bags:")
   for Rank = 1, math.min(#Matches, 10) do
     local Match = Matches[Rank]
-    local Note = Match.WouldDrop and "kept safe (it would otherwise be dropped)" or "not on the drop list anyway"
+    local Note = Match.WouldDrop and "kept safe (it would otherwise be deleted)" or "not on the delete list anyway"
     Say("  " .. Match.Link .. " x" .. Match.Count .. " - " .. Note)
   end
   if #Matches > 10 then
@@ -522,7 +522,7 @@ function JunkDrop(SlashArg)
       CountToDrop = tonumber(Argument)
       CountGiven = true
       if CountToDrop < 1 then
-        Say("The number of stacks to drop must be 1 or more. Type /jd help for usage.")
+        Say("The number of stacks to delete must be 1 or more. Type /jd help for usage.")
         return
       end
     else
@@ -550,22 +550,22 @@ function JunkDrop(SlashArg)
     elseif ListOnly and not DebugOn and DropTotal == 1 then
       -- The common farming check: one line to compare a new item against.
       local Stack = JunkStacks[1]
-      Say("Next to drop: " .. Stack.Link .. " x " .. Stack.Count .. " @ " .. FormatCoins(Stack.Value))
+      Say("Next to delete: " .. Stack.Link .. " x " .. Stack.Count .. " @ " .. FormatCoins(Stack.Value))
     else
       -- Debug shows every stack so the selection can be checked; list shows only the selection.
       local Shown = DebugOn and #JunkStacks or DropTotal
       if DebugOn then
-        Say("Found " .. #JunkStacks .. " stack(s), in drop order:")
+        Say("Found " .. #JunkStacks .. " stack(s), in delete order:")
       elseif DropAll then
-        Say("All " .. #JunkStacks .. " stack(s), in drop order:")
+        Say("All " .. #JunkStacks .. " stack(s), in delete order:")
       else
-        Say("The next " .. DropTotal .. " stack(s) to drop:")
+        Say("The next " .. DropTotal .. " stack(s) to delete:")
       end
       for Rank = 1, Shown do
         local Stack = JunkStacks[Rank]
         local Marker = ""
         if DebugOn and Rank <= DropTotal then
-          Marker = ListOnly and " <-- would drop" or " <-- dropping"
+          Marker = ListOnly and " <-- would delete" or " <-- deleting"
         end
         Say(Rank .. ". " .. Stack.Link .. " x " .. Stack.Count .. " @ " .. FormatCoins(Stack.Value) .. Marker)
       end
