@@ -63,7 +63,7 @@ class Release(unittest.TestCase):
 
     def test_the_changelog_starts_with_a_version_heading(self):
         headings = [l for l in read(os.path.join(ROOT, "CHANGELOG.md")).splitlines() if l.startswith("## ")]
-        self.assertRegex(headings[0], r"^## v\d+\.\d+\.\d+")
+        self.assertRegex(headings[0], r"^## \d+\.\d+\.\d+(-[\w.]+)? \(\d{4}-\d\d-\d\d\)$")  # "2.0.0 (2026-12-15)", as in Guild Gatekeeper
 
     def test_the_workflow_only_publishes_for_version_tags(self):
         workflow = read(os.path.join(ROOT, ".github", "workflows", "release.yml"))
