@@ -349,7 +349,7 @@ end
 -- window. If the game refuses a delete, the item is put back and we stop.
 -- The game allows one DeleteCursorItem per click or key press, so this deletes the first stack it
 -- can and then offers the next, one click each.
-local function DeleteStacks(Stacks, Report)
+local function DeleteStacks(Stacks, Report, Again)
   if CursorHasItem() then
     Say("Put down the item you are holding first. Nothing was deleted.")
     return
@@ -380,8 +380,10 @@ local function DeleteStacks(Stacks, Report)
         if #Rest > 0 then
           -- On the next frame, so the window whose button got us here does not close this one.
           C_Timer.After(0, function()
-            StaticPopup_Show("JUNKDROP_NEXT", Rest[1].Link .. " x" .. Rest[1].Count, #Rest,
-              { Stacks = Rest, Report = Report })
+            -- The reason for the extra clicks is explained once, not on every window.
+            local Text = (Again and "" or "The game allows one delete per click.\n\n")
+              .. "Delete " .. Rest[1].Link .. " x" .. Rest[1].Count .. " next?\nStacks left: " .. #Rest
+            StaticPopup_Show("JUNKDROP_NEXT", Text, nil, { Stacks = Rest, Report = Report })
           end)
         end
         return
@@ -391,11 +393,11 @@ local function DeleteStacks(Stacks, Report)
 end
 
 StaticPopupDialogs["JUNKDROP_NEXT"] = {
-  text = "The game allows one delete per click.\n\nDelete %s next?\nStacks left: %s",
+  text = "%s",
   button1 = "Delete",
   button2 = "Stop",
   OnAccept = function(_, Data)
-    DeleteStacks(Data.Stacks, Data.Report)
+    DeleteStacks(Data.Stacks, Data.Report, true)
   end,
   timeout = 0,
   whileDead = true,
@@ -537,10 +539,14 @@ function JunkDrop(SlashArg)
 
   local JunkStacks = GetJunkStacks()
   local DropTotal = DropAll and #JunkStacks or math.min(CountToDrop, #JunkStacks)
+  if #JunkStacks == 0 and not (DebugOn or ListOnly) then
+    Say("We didn't find anything to delete.")
+    return
+  end
 
   if DebugOn or ListOnly then
     if #JunkStacks == 0 then
-      Say("We didn't find anything to drop.")
+      Say("We didn't find anything to delete.")
     elseif ListOnly and not DebugOn and DropTotal == 1 then
       -- The common farming check: one line to compare a new item against.
       local Stack = JunkStacks[1]

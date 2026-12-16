@@ -72,6 +72,8 @@ local broker = ldb:NewDataObject("JunkDrop-LDB", {
 			elseif Stack then
 				-- The first time, with nothing else asking, a one-time warning comes first.
 				JD.DropStacks({ Stack }, JD.Get("ReportDrops"), JD.DropAck)
+			else
+				JD.Say("We didn't find anything to delete.")
 			end
 		elseif msg == "RightButton" then
 			JD.OpenOptions()

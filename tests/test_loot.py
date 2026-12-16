@@ -79,7 +79,7 @@ class WhenBagsAreFull(LootCase):
         self.assertTrue(self.shown())
         # A checklist in the order to do it: drop the bag item first, then take the loot below it.
         (top_label, top), (bottom_label, bottom) = self.parts()
-        self.assertIn("Drop", top_label)
+        self.assertIn("Delete", top_label)
         self.assertIn("[Chipped Claw]", top)
         self.assertIn("Take", bottom_label)
         self.assertIn("[Silk Cloth]", bottom)
@@ -118,7 +118,7 @@ class WhenBagsAreFull(LootCase):
         self.open(dict(name="Strange Note", quality=1, price=0, quest=True))
         self.assertEqual(self.plan(), "Strange Note:swap<Chipped Claw")
         (top_label, _), (bottom_label, bottom) = self.parts()
-        self.assertEqual((("Drop" in top_label), ("Take" in bottom_label)), (True, True))
+        self.assertEqual((("Delete" in top_label), ("Take" in bottom_label)), (True, True))
         self.assertIn("(quest item)", bottom)
 
     def test_an_item_with_no_price_is_left_to_the_player(self):

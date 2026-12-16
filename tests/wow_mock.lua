@@ -95,6 +95,7 @@ Mock = { __index = function(_, key)
   if key == "SetColorTexture" then return function(self, r, g, b, a) self._solid = { r, g, b, a } end end
   if key == "SetTexture" then return function(self, path) self._path = path end end
   if key == "SetBlendMode" then return function(self, mode) self._blend = mode end end
+  if key == "SetClampedToScreen" then return function(self, on) self._clamped = on end end
   if key == "SetText" then return function(self, text) self._text = text end end
   if key == "SetBackdrop" then
     if NoBackdrop then return nil end -- a client that cannot draw one
@@ -117,7 +118,7 @@ Mock = { __index = function(_, key)
       self._events[event] = true
     end
   end
-  if key == "SetScript" then return function(self, name, fn) if name == "OnClick" or name == "OnEvent" or name == "OnShow" or name == "OnHide" then self["_" .. name] = fn end end end
+  if key == "SetScript" then return function(self, name, fn) if name == "OnClick" or name == "OnEvent" or name == "OnShow" or name == "OnHide" or name == "OnEscapePressed" then self["_" .. name] = fn end end end
   if key == "CreateTexture" then
     return function(self)
       local texture = new()

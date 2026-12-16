@@ -55,10 +55,12 @@ class Deleting(unittest.TestCase):
         self.assertEqual(self.deleted(), "Fang")
         self.assertNotIn("would not delete", out)
         self.assertEqual(self.env.ev("Popups[1].which"), "JUNKDROP_NEXT")
-        self.assertEqual(self.env.ev("Popups[1].text"), "[Claw] x1")
+        self.assertIn("[Claw] x1", self.env.ev("Popups[1].text"))
+        self.assertIn("one delete per click", self.env.ev("Popups[1].text"))
         self.env.delete_the_rest()
         self.assertEqual(self.deleted(), "Fang,Claw,Pelt")
         self.assertEqual(self.env.ev("#Popups"), 2)
+        self.assertNotIn("one delete per click", self.env.ev("Popups[2].text"), "explained once")
 
     def test_stopping_keeps_the_rest(self):
         self.env.cmd("all")
@@ -87,3 +89,34 @@ class Deleting(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NeverDropBox(unittest.TestCase):
+    def test_escape_throws_away_what_was_typed(self):
+        env = Env()
+        env.run("ResetState()")
+        env.set(Protect="knife")
+        env.cmd("options")
+        env.run("OptionsWindow.FilterBox:SetText('knife, fishing pole')")
+        env.run("OptionsWindow.FilterBox._OnEscapePressed(OptionsWindow.FilterBox)")
+        self.assertEqual(env.ev("OptionsWindow.FilterBox._text"), "knife")
+        self.assertEqual(env.ev("NS.Get('Protect')"), "knife")
+
+
+class Feedback(unittest.TestCase):
+    def setUp(self):
+        self.env = Env()
+        self.env.run("ResetState()")
+        self.env.bag([("Linen Cloth", 1, 5, 20, 7)])  # nothing that qualifies
+
+    def test_a_typed_command_and_a_bar_click_say_when_there_is_nothing_to_delete(self):
+        self.assertIn("anything to delete", self.env.cmd(""))
+        self.env.run("LDB.OnClick(nil, 'LeftButton')")
+        self.assertIn("anything to delete", self.env.ev("FlushChat()"))
+
+    def test_the_loot_button_counts_the_stacks_it_is_for(self):
+        self.env.bag([("Fang", 0, 5, 1, 15), ("Claw", 0, 7, 1, 15)])  # no free slot
+        self.env.run("SetLoot({ { name = 'Gem', quality = 2, price = 90 }, { name = 'Ring', quality = 3, price = 80 } })")
+        self.env.run("NS.RefreshLoot(); FireEvent('LOOT_OPENED')")
+        self.assertEqual(self.env.ev("LootNote.DropButton._text"), "Delete the 2 suggested items")
+        self.assertTrue(self.env.ev("LootNote._clamped == true"), "kept on screen")

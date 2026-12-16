@@ -156,7 +156,7 @@ end
 
 -- The note: two labeled lines for each item that doesn't fit.
 local Green, Red, Grey = "|cff40ff40", "|cffff4040", "|cffaaaaaa"
-local Pad, LineHeight, ItemGap, LabelWidth = 14, 16, 8, 38 -- Pad clears the border drawn around the note.
+local Pad, LineHeight, ItemGap, LabelWidth = 14, 16, 8, 46 -- Pad clears the border drawn around the note.
 
 -- The look of Blizzard's own dialog windows, so the note sits comfortably beside the loot window.
 local Backdrop = {
@@ -189,11 +189,11 @@ local function Describe(Result)
   if Result.Action == "swap" then
     local Drop = WithIcon(Stack.Icon, Stack.Link, Stack.Count) .. "  " .. JD.FormatCoins(Stack.Value)
     local Take = Item.IsQuest and (Loot .. "  " .. Grey .. "(quest item)|r") or Loot
-    return Red .. "Drop|r", Drop, Green .. "Take|r", Take
+    return Red .. "Delete|r", Drop, Green .. "Take|r", Take
   elseif Result.Action == "skip" then
     return Red .. "Skip|r", Loot, "", Grey .. "not worth more than " .. Stack.Link .. " " .. JD.FormatCoins(Stack.Value) .. "|r"
   elseif Result.Action == "none" then
-    return Red .. "Skip|r", Loot, "", Grey .. "No room, and nothing JunkDrop can drop|r"
+    return Red .. "Skip|r", Loot, "", Grey .. "No room, and nothing JunkDrop can delete|r"
   elseif Result.Action == "pending" then
     return Grey .. "...|r", Loot, "", Grey .. "Checking this item...|r"
   end
@@ -240,6 +240,7 @@ local function BuildNote()
   -- Modern clients draw a frame's backdrop only if it is made from the BackdropTemplate.
   Note = CreateFrame("Frame", "JunkDropLootNote", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
   Note:SetFrameStrata("HIGH")
+  Note:SetClampedToScreen(true) -- Anchored under the loot window, which may sit low on the screen.
   Note:Hide() -- New frames start out visible.
 
   Note.Background = Note:CreateTexture(nil, "BACKGROUND")
@@ -284,7 +285,7 @@ local function BuildNote()
 
   Note.DropButton = CreateFrame("Button", nil, Note, "UIPanelButtonTemplate")
   Note.DropButton:SetHeight(22)
-  Note.DropButton:SetText("Drop the suggested items")
+  Note.DropButton:SetText("Delete the suggested items")
   Note.DropButton:SetScript("OnClick", function()
     JD.DropStacks(Note.Swaps, JD.Get("ReportDrops"))
   end)
@@ -393,6 +394,8 @@ local function Update()
   if JD.Get("LootDrop") and #Note.Swaps > 0 then
     Button:SetPoint("BOTTOMLEFT", Note, "BOTTOMLEFT", Pad, Pad)
     Button:SetPoint("BOTTOMRIGHT", Note, "BOTTOMRIGHT", -Pad, Pad)
+    -- One click deletes one stack, so say how many stacks the button is for.
+    Button:SetText(#Note.Swaps == 1 and "Delete the suggested item" or ("Delete the " .. #Note.Swaps .. " suggested items"))
     Button:Show()
     Height = Height + 8 + 22
   else

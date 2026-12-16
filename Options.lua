@@ -110,10 +110,14 @@ local function Build()
   local Title = Content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   Title:SetPoint("TOPLEFT", 16, -10)
   Title:SetText("JunkDrop")
+  local Note = Content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  Note:SetPoint("LEFT", Title, "RIGHT", 12, 0)
+  Note:SetTextColor(.7, .7, .7)
+  Note:SetText("Deletes items. It does not sell them.")
 
   local Y = -36 -- Each row below sits at Y; Y then moves down by the row's height.
 
-  AddHeader("What can be dropped", Y)
+  AddHeader("What can be deleted", Y)
   Y = Y - 22
   for Quality = 0, 4 do
     local Name = _G["ITEM_QUALITY" .. Quality .. "_DESC"] or QualityFallbackNames[Quality]
@@ -124,7 +128,7 @@ local function Build()
     AddToggle("Include" .. Quality, Name, Y, 16 + Quality * 96)
   end
   Y = Y - 30
-  AddChoice("Order", "Drop order", {
+  AddChoice("Order", "Delete order", {
     { Value = "quality", Text = "Lowest quality first" },
     { Value = "price", Text = "Cheapest price first" },
   }, Y, 190)
@@ -134,7 +138,7 @@ local function Build()
   Warning:SetWidth(488)
   Warning:SetJustifyH("LEFT")
   Warning:SetTextColor(1, .5, .5)
-  Warning:SetText("Items with no vendor price, and quest items, are never picked. Try \"/jd list\" first to see what would go.")
+  Warning:SetText("Quest items are never picked, and neither are items better than Poor that have no vendor price. Try \"/jd list\" first to see what would go.")
   Y = Y - 40
 
   AddHeader("Never drop", Y)
@@ -145,7 +149,10 @@ local function Build()
   FilterBox:SetAutoFocus(false)
   FilterBox:SetMaxLetters(255)
   FilterBox:SetScript("OnEnterPressed", FilterBox.ClearFocus)
-  FilterBox:SetScript("OnEscapePressed", FilterBox.ClearFocus)
+  FilterBox:SetScript("OnEscapePressed", function(self)
+    self:SetText(JD.Get("Protect")) -- Escape means "never mind": put back what is saved.
+    self:ClearFocus()
+  end)
   FilterBox:SetScript("OnEditFocusLost", function(self)
     JD.Set("Protect", self:GetText())
   end)
@@ -170,7 +177,7 @@ local function Build()
   Hint:SetWidth(488)
   Hint:SetJustifyH("LEFT")
   Hint:SetTextColor(.7, .7, .7)
-  Hint:SetText("Items whose name contains any of these words are never dropped, whatever their quality. Separate words with commas, for example: knife, fishing pole, bag. Test lists what matches in your bags now.")
+  Hint:SetText("Items whose name contains any of these words are never deleted, whatever their quality. Separate words with commas, for example: knife, fishing pole, bag. Test lists what matches in your bags now.")
   Y = Y - 40
 
   AddHeader("Bar and tooltip text", Y)
@@ -181,9 +188,9 @@ local function Build()
     { Value = "none", Text = "None" },
   }, Y)
   Y = Y - 30
-  AddToggle("Dots", "Show a colored dot for each quality that can be dropped", Y)
+  AddToggle("Dots", "Show a colored dot for each quality that can be deleted", Y)
   Y = Y - 30
-  AddChoice("Show", "Show", {
+  AddChoice("Show", "Show on bar", {
     { Value = "both", Text = "Name and value" },
     { Value = "value", Text = "Value only" },
     { Value = "name", Text = "Name only" },
@@ -215,7 +222,7 @@ local function Build()
   Y = Y - 30
   AddToggle("LootNote", "When my bags are full, advise on each loot item beside the loot window", Y)
   Y = Y - 30
-  AddToggle("LootDrop", "Include a button on that note that drops the suggested items", Y)
+  AddToggle("LootDrop", "Include a button on that note that deletes the suggested items", Y)
   Y = Y - 30
 
   Content:SetHeight(-Y + 40) -- Leaves room for the reset button.

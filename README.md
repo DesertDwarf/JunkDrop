@@ -36,8 +36,8 @@ A stack is one bag slot, and its value is the vendor price of the whole stack. A
 
 Items are ranked, and the first in line is dropped first. In **Settings**:
 
-- **What can be dropped:** choose any of Poor, Common, Uncommon, Rare and Epic. Only Poor is on by default.
-- **Drop order:** either *lowest quality first* (then cheapest), or *cheapest price first* regardless of quality.
+- **What can be deleted:** choose any of Poor, Common, Uncommon, Rare and Epic. Only Poor is on by default.
+- **Delete order:** either *lowest quality first* (then cheapest), or *cheapest price first* regardless of quality.
 
 **Quest items are never dropped, at any quality**: that means items you need for a quest and items that start one.
 
@@ -76,7 +76,7 @@ A button on the note drops the suggested stacks, asking first if any is better t
 
 They are under **Esc > Options > AddOns > JunkDrop**; `/jd options` or a right-click on the bar item takes you straight there (not during combat). The controls follow your EllesmereUI theme when that addon is installed.
 
-- What can be dropped, drop order, and the never-drop words.
+- What can be deleted, delete order, and the never-drop words.
 - Bar text: the label (`JunkDrop`, `JD` or none), name and value or value only, stack size, quality dots, coin icons or letters, and how many stacks the tooltip lists.
 - Behavior: confirm before deleting from the bar, always confirm for items better than Poor, print each deleted item in chat, the bag glow, and the loot-window advice with its button.
 
